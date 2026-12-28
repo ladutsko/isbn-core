@@ -20,13 +20,12 @@ jobs:
 
     name: java ${{ matrix.java-version }}
     runs-on: ubuntu-latest
-    continue-on-error: true
 
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-java@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: ${{ matrix.java-version }}
           cache: 'maven'
-      - run: mvn --batch-mode package
+      - run: ./mvnw --batch-mode verify
