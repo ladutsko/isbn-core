@@ -97,7 +97,7 @@
                 <extensions>true</extensions>
                 <configuration>
                     <instructions>
-                        <Export-Package>{local-packages};version=${project.version};-noimport:=true</Export-Package>
+                        <Export-Package>com.github.ladutsko.isbn;version=${project.version};-noimport:=true</Export-Package>
                     </instructions>
                 </configuration>
             </plugin>
