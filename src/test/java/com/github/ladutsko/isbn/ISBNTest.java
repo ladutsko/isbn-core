@@ -222,6 +222,28 @@ public class ISBNTest {
   }
 
   @Test
+  public void isValidReturnTrueForFormattedIsbn10WithLowerCaseCheckDigit() {
+    assertThat(ISBN.isValid("0-8044-2957-x"), is(true));
+    assertThat(ISBN.isValid("080442957X"), is(true));
+  }
+
+  @Test
+  public void isValidReturnTrueForFormattedIsbn13() {
+    assertThat(ISBN.isValid("978-0-321-13002-0"), is(true));
+  }
+
+  @Test
+  public void isValidReturnFalseForIsbn10WithoutCheckDigit() {
+    assertThat(ISBN.isValid("000000000"), is(false));
+  }
+
+  @Test
+  public void isValidReturnFalseForIsbn13WithoutCheckDigit() {
+    assertThat(ISBN.isValid("978000000003"), is(false));
+    assertThat(ISBN.isValid("978012345678"), is(false));
+  }
+
+  @Test
   public void isValidReturnFalseForNonIsbnString() {
     assertThat(ISBN.isValid("qwertyuiop"), is(false));
   }

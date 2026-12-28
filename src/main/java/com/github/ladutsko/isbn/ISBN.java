@@ -28,6 +28,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.net.URI;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -221,12 +222,14 @@ public class ISBN implements Serializable {
    * @return true if input contains valid ISBN
    */
   public static boolean isValid(final CharSequence input) {
-    try {
-      String checkDigit = calculateCheckDigit(input);
-      if (null == checkDigit)
-        return false;
+    if (null == input)
+      return false;
 
-      return (checkDigit.charAt(0) == Character.toUpperCase(input.charAt(input.length()-1)));
+    try {
+      Matcher m = matcher(input, PATTERN);
+      String normalized = normalize(input).toUpperCase(Locale.ROOT);
+      char checkDigit = null != m.group(1) ? calculateCheckDigit13(normalized) : calculateCheckDigit10(normalized);
+      return checkDigit == normalized.charAt(normalized.length() - 1);
     } catch (Exception e) {
       return false;
     }
