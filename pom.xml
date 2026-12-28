@@ -123,7 +123,7 @@
                 <version>${jacoco-maven-plugin.version}</version>
                 <configuration>
                     <excludes>
-                        <exclude>org/isbn/prefix/ranges/model/*</exclude>
+                        <exclude>com/github/ladutsko/isbn/impl/model/*</exclude>
                     </excludes>
                 </configuration>
                 <executions>
