@@ -98,6 +98,7 @@
                 <configuration>
                     <instructions>
                         <Export-Package>com.github.ladutsko.isbn;version=${project.version};-noimport:=true</Export-Package>
+                        <Automatic-Module-Name>com.github.ladutsko.isbn</Automatic-Module-Name>
                     </instructions>
                 </configuration>
             </plugin>
