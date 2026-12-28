@@ -28,6 +28,7 @@ import com.github.ladutsko.isbn.impl.model.Group;
 import com.github.ladutsko.isbn.impl.model.ISBNRangeMessage;
 import com.github.ladutsko.isbn.impl.model.Rule;
 
+import javax.xml.XMLConstants;
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
@@ -41,11 +42,27 @@ import java.util.LinkedList;
  */
 public class RangeMessageParser {
 
-  private static final XMLInputFactory XML_INPUT_FACTORY = XMLInputFactory.newInstance();
+  private static final XMLInputFactory XML_INPUT_FACTORY = createXMLInputFactory();
 
   private Deque<Object> stack;
   private StringBuilder sb;
   private Object currentElement;
+
+  private static XMLInputFactory createXMLInputFactory() {
+    XMLInputFactory factory = XMLInputFactory.newInstance();
+    setPropertyIfSupported(factory, XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
+    setPropertyIfSupported(factory, XMLInputFactory.SUPPORT_DTD, true);
+    setPropertyIfSupported(factory, XMLConstants.ACCESS_EXTERNAL_DTD, "");
+    return factory;
+  }
+
+  private static void setPropertyIfSupported(XMLInputFactory factory, String name, Object value) {
+    try {
+      factory.setProperty(name, value);
+    } catch (IllegalArgumentException e) {
+      // Property is not supported by this StAX implementation.
+    }
+  }
 
   public ISBNRangeMessage parse(InputStream is) throws XMLStreamException {
     stack = new LinkedList<>();
@@ -53,23 +70,28 @@ public class RangeMessageParser {
     currentElement = null;
 
     XMLStreamReader reader = XML_INPUT_FACTORY.createXMLStreamReader(is);
-    while (reader.hasNext()) {
-      int event = reader.next();
-      switch (event) {
-        case XMLStreamConstants.START_ELEMENT:
-          startElement(reader);
-          break;
+    try {
+      while (reader.hasNext()) {
+        int event = reader.next();
+        switch (event) {
+          case XMLStreamConstants.START_ELEMENT:
+            startElement(reader);
+            break;
 
-        case XMLStreamConstants.CHARACTERS:
-          sb.append(reader.getText());
-          break;
+          case XMLStreamConstants.CHARACTERS:
+          case XMLStreamConstants.CDATA:
+            sb.append(reader.getText());
+            break;
 
-        case XMLStreamConstants.END_ELEMENT:
-          endElement(reader);
-          break;
+          case XMLStreamConstants.END_ELEMENT:
+            endElement(reader);
+            break;
+        }
       }
+      return (ISBNRangeMessage) currentElement;
+    } finally {
+      reader.close();
     }
-    return (ISBNRangeMessage) currentElement;
   }
 
   private void startElement(XMLStreamReader reader) {
