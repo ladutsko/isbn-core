@@ -43,11 +43,12 @@ public class RangeMessageLoader {
   private static final Logger LOGGER = LoggerFactory.getLogger(RangeMessageLoader.class);
 
   /**
-   * Load RangeMessage.xml and return model
+   * Loads and parses RangeMessage XML from the given URL. The URL is opened by this method, so only
+   * pass trusted URLs. Any failure is wrapped in a {@link RangeMessageException}.
    *
-   * @param rangeMessageUrl rangeMessageUrl
-   * @return model
-   * @throws RangeMessageException if something is wrong
+   * @param rangeMessageUrl URL of the RangeMessage XML
+   * @return parsed RangeMessage model
+   * @throws RangeMessageException if loading or parsing fails
    */
   public ISBNRangeMessage load(final String rangeMessageUrl) throws RangeMessageException {
     LOGGER.trace("Start loadRangeMessage ...");

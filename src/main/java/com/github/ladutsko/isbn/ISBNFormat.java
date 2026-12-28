@@ -40,7 +40,10 @@ import org.slf4j.LoggerFactory;
 import com.github.ladutsko.isbn.util.RangeMessageLoader;
 
 /**
- * ISBN format
+ * Formats ISBN-10 and ISBN-13 strings according to the International ISBN Agency registration
+ * ranges from the bundled {@code RangeMessage.xml}. Range data is loaded lazily once and shared.
+ * Each instance holds a mutable group separator, so mutating a shared instance is not thread-safe
+ * (formatting with a fixed separator is).
  *
  * @author <a href="mailto:ladutsko@gmail.com">George Ladutsko</a>
  */
@@ -78,23 +81,27 @@ public class ISBNFormat {
   }
 
   /**
-   * Format ISBN
+   * Formats the given ISBN using this instance's group separator. A lowercase {@code x} is formatted
+   * as uppercase {@code X}. The check digit is not validated.
    *
-   * @param input character sequence  which contains ISBN
-   * @return formatted ISBN or null if input is null
-   * @throws ISBNException if something is wrong
+   * @param input character sequence representing a well-formed ISBN
+   * @return formatted ISBN, or {@code null} if input is {@code null}
+   * @throws ISBNException if input is not a well-formed ISBN shape
    */
   public String format(final CharSequence input) throws ISBNException {
     return format(input, getGroupSeparator());
   }
 
   /**
-   * Format ISBN
+   * Formats the given ISBN using the specified group separator, such as
+   * {@link #HYPHEN_GROUP_SEPARATOR} or {@link #SPACE_GROUP_SEPARATOR}. If {@code groupSeparator}
+   * is {@code null}, {@link #HYPHEN_GROUP_SEPARATOR} is used. A lowercase {@code x} is formatted as
+   * uppercase {@code X}. The check digit is not validated.
    *
-   * @param input character sequence  which contains ISBN
-   * @param groupSeparator groupSeparator
-   * @return formatted ISBN or null if input is null
-   * @throws ISBNException if something is wrong
+   * @param input character sequence representing a well-formed ISBN
+   * @param groupSeparator group separator, or {@code null} to use {@code "-"}
+   * @return formatted ISBN, or {@code null} if input is {@code null}
+   * @throws ISBNException if input is not a well-formed ISBN shape
    */
   public String format(final CharSequence input, final String groupSeparator) throws ISBNException {
     if (null == input)

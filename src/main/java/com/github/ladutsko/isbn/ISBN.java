@@ -64,6 +64,8 @@ public class ISBN implements Serializable {
   }
 
   /**
+   * Returns the normalized ISBN-13 string.
+   *
    * @return normalized ISBN-13 string
    */
   public String getIsbn13() {
@@ -71,14 +73,19 @@ public class ISBN implements Serializable {
   }
 
   /**
-   * @return normalized ISBN-10 string
+   * Returns the normalized ISBN-10 string, or {@code null} if this ISBN has no ISBN-10 equivalent
+   * (an ISBN-13 with the 979 prefix).
+   *
+   * @return normalized ISBN-10 string, or {@code null}
    */
   public String getIsbn10() {
     return isbn10;
   }
 
   /**
-   * @return urn
+   * Returns the {@code urn:isbn:<isbn13>} URI for this ISBN.
+   *
+   * @return ISBN URN URI
    */
   public URI toURI() {
     return URI.create(URI_PREFIX + isbn13);
@@ -126,11 +133,15 @@ public class ISBN implements Serializable {
   }
 
   /**
-   * Parse ISBN
+   * Parses a complete ISBN-10 or ISBN-13 from the given character sequence.
+   * The whole character sequence must be an ISBN; an ISBN is not extracted from surrounding text.
+   * Whitespace and separators between digits are allowed. A lowercase {@code x} is normalized to
+   * uppercase {@code X}.
    *
-   * @param input character sequence which contains ISBN
-   * @return ISBN
-   * @throws ISBNException if something is wrong
+   * @param input complete ISBN-10 or ISBN-13 character sequence
+   * @return normalized ISBN
+   * @throws IllegalArgumentException if input is {@code null} or empty
+   * @throws ISBNException if input is not a well-formed ISBN or has a wrong check digit
    */
   public static ISBN parseIsbn(final CharSequence input) throws ISBNException {
     LOGGER.debug("Start parseIsbn with params [input = {}]", input);
@@ -165,11 +176,12 @@ public class ISBN implements Serializable {
   }
 
   /**
-   * Creates a matcher that will match the given input against ISBN pattern
+   * Returns a matcher after a full-string match of the given input against the ISBN pattern.
+   * The returned matcher is already matched.
    *
-   * @param input character sequence which contains ISBN
-   * @return new matcher for ISBN pattern or null if input is null
-   * @throws ISBNException if something is wrong
+   * @param input character sequence to match
+   * @return matched matcher for the ISBN pattern, or {@code null} if input is {@code null}
+   * @throws ISBNException if the non-null input is not a well-formed ISBN
    */
   public static Matcher matcher(final CharSequence input) throws ISBNException {
     if (null == input)
@@ -179,10 +191,11 @@ public class ISBN implements Serializable {
   }
 
   /**
-   * Normalize ISBN
+   * Normalizes the given character sequence by removing all characters other than digits and
+   * {@code x}/{@code X} (whitespace and separators are removed). The input is not validated.
    *
-   * @param input character sequence which contains ISBN
-   * @return normalize ISBN string or null if input is null
+   * @param input character sequence to normalize
+   * @return normalized ISBN string, or {@code null} if input is {@code null}
    */
   public static String normalize(final CharSequence input) {
     if (null == input)
@@ -192,11 +205,13 @@ public class ISBN implements Serializable {
   }
 
   /**
-   * Calculate ISBN check digit
+   * Calculates the check digit for a well-formed ISBN-10 or ISBN-13 given with or without its
+   * check digit.
    *
-   * @param input character sequence which contains ISBN
-   * @return check digit or null if input is null
-   * @throws ISBNException if something is wrong
+   * @param input well-formed ISBN-10 or ISBN-13 character sequence, with or without check digit
+   * @return check digit ({@code "0"}..{@code "9"} or {@code "X"}), or {@code null} if input is
+   *         {@code null}
+   * @throws ISBNException if input is not well-formed
    */
   public static String calculateCheckDigit(final CharSequence input) throws ISBNException {
     if (null == input)
@@ -215,10 +230,13 @@ public class ISBN implements Serializable {
   }
 
   /**
-   * Validate ISBN
+   * Checks whether the input is a complete, well-formed ISBN-10 or ISBN-13 with a correct check
+   * digit. Whitespace, separators and a lowercase {@code x} are accepted.
    *
-   * @param input character sequence which contains ISBN
-   * @return true if input contains valid ISBN
+   * @param input character sequence to validate
+   * @return {@code true} only for a complete well-formed ISBN-10 or ISBN-13 with a correct check
+   *         digit; {@code false} for {@code null}, malformed, incomplete (e.g. 9 or 12 characters)
+   *         or wrong-check-digit input
    */
   public static boolean isValid(final CharSequence input) {
     if (null == input)
@@ -235,10 +253,11 @@ public class ISBN implements Serializable {
   }
 
   /**
-   * Validate ISBN-13
+   * Checks the ISBN-13 syntax/shape (length, characters and 978/979 prefix). This method does not
+   * verify the check digit; use {@link #isValid(CharSequence)} for checksum validation.
    *
-   * @param input character sequence which contains ISBN
-   * @return true if input is ISBN-13
+   * @param input character sequence to check
+   * @return {@code true} if input has ISBN-13 syntax, {@code false} otherwise
    */
   public static boolean isIsbn13(final CharSequence input) {
     if (null == input)
@@ -252,10 +271,11 @@ public class ISBN implements Serializable {
   }
 
   /**
-   * Validate ISBN-10
+   * Checks the ISBN-10 syntax/shape (length and characters). This method does not verify the check
+   * digit; use {@link #isValid(CharSequence)} for checksum validation.
    *
-   * @param input character sequence which contains ISBN
-   * @return true if input is ISBN-10
+   * @param input character sequence to check
+   * @return {@code true} if input has ISBN-10 syntax, {@code false} otherwise
    */
   public static boolean isIsbn10(final CharSequence input) {
     if (null == input)
