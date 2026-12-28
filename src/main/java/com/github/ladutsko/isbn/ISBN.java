@@ -25,7 +25,6 @@ package com.github.ladutsko.isbn;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.net.URI;
 import java.util.Locale;
@@ -308,10 +307,6 @@ public class ISBN implements Serializable {
     sb.append(DEFAULT_PREFIX).append(input, 0, 9);
     sb.append(calculateCheckDigit13(sb));
     return sb.toString();
-  }
-
-  private void writeObject(final ObjectOutputStream out) throws IOException {
-    out.defaultWriteObject();
   }
 
   private void readObject(final ObjectInputStream in) throws IOException, ClassNotFoundException {
