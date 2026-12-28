@@ -39,4 +39,10 @@ public class ISBNFormatTest {
   public void formatReturnNullForNull() throws Exception {
     assertThat(formatter.format(null), is(nullValue()));
   }
+
+  @Test
+  public void formatUppercasesIsbn10CheckDigit() throws Exception {
+    assertThat(formatter.format("080442957x"), is("0-8044-2957-X"));
+    assertThat(formatter.format("0-8044-2957-x"), is("0-8044-2957-X"));
+  }
 }

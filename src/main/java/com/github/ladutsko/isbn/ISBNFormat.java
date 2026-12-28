@@ -26,6 +26,7 @@ package com.github.ladutsko.isbn;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -108,10 +109,12 @@ public class ISBNFormat {
 
     assert 2 == m.groupCount() : "Unexpected groups count: " + m.groupCount();
 
+    String normalized = ISBN.normalize(input).toUpperCase(Locale.ROOT);
+
     if (null != m.group(1)) {
-      return format(ISBN.normalize(input), (null == groupSeparator ? HYPHEN_GROUP_SEPARATOR : groupSeparator), 3);
+      return format(normalized, (null == groupSeparator ? HYPHEN_GROUP_SEPARATOR : groupSeparator), 3);
     } else {
-      return format(ISBN.normalize(input), (null == groupSeparator ? HYPHEN_GROUP_SEPARATOR : groupSeparator), 0);
+      return format(normalized, (null == groupSeparator ? HYPHEN_GROUP_SEPARATOR : groupSeparator), 0);
     }
   }
 
