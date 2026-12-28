@@ -25,6 +25,7 @@ package com.github.ladutsko.isbn;
 
 import static org.hamcrest.CoreMatchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.Assert.fail;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -233,5 +234,39 @@ public class ISBNTest {
   @Test
   public void normalizeReturnNullForNull() {
     assertThat(ISBN.normalize(null), is(nullValue()));
+  }
+
+  private static String repeat(final String s, final int times) {
+    StringBuilder sb = new StringBuilder(s.length() * times);
+    for (int i = 0; i < times; i++)
+      sb.append(s);
+    return sb.toString();
+  }
+
+  private static String maliciousIsbn() {
+    String spaces = repeat(" ", 18);
+    return "978" + repeat(spaces + "1", 9) + spaces + "x";
+  }
+
+  @Test(timeout = 2000)
+  public void isValidIsLinearOnMaliciousInput() {
+    assertThat(ISBN.isValid(maliciousIsbn()), is(false));
+  }
+
+  @Test(timeout = 2000)
+  public void parseIsbnThrowsISBNExceptionOnMaliciousInput() throws Exception {
+    try {
+      ISBN.parseIsbn(maliciousIsbn());
+      fail("Expected ISBNException");
+    } catch (ISBNException expected) {
+      // expected
+    }
+  }
+
+  @Test(timeout = 2000)
+  public void isIsbn10And13AreLinearOnMaliciousInput() {
+    String evil = maliciousIsbn();
+    assertThat(ISBN.isIsbn10(evil), is(false));
+    assertThat(ISBN.isIsbn13(evil), is(false));
   }
 }
