@@ -29,7 +29,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.regex.Matcher;
 
 import com.github.ladutsko.isbn.impl.model.Group;
@@ -53,9 +52,6 @@ public class ISBNFormat {
   public static final String SPACE_GROUP_SEPARATOR = " ";
 
   private static final String RANGE_MESSAGE_RESOURCE_NAME = "RangeMessage.xml";
-
-  private static final ReentrantReadWriteLock rwl = new ReentrantReadWriteLock();
-  private static Map<String, List<Range>> globalRangeMap;
 
   private String groupSeparator;
 
@@ -157,28 +153,10 @@ public class ISBNFormat {
   }
 
   protected Map<String, List<Range>> getRangeMap() {
-    LOGGER.trace("Start getRangeMap ...");
-    rwl.readLock().lock();
-    if (null == globalRangeMap) {
-       // Must release read lock before acquiring write lock
-       rwl.readLock().unlock();
-       rwl.writeLock().lock();
-       try {
-         // Recheck state because another thread might have
-         // acquired write lock and changed state before we did.
-         if (null == globalRangeMap)
-           initialize();
-         // Downgrade by acquiring read lock before releasing write lock
-         rwl.readLock().lock();
-       } finally {
-         rwl.writeLock().unlock(); // Unlock write, still hold read
-       }
-    }
-    rwl.readLock().unlock();
-    return globalRangeMap;
+    return RangeMapHolder.RANGE_MAP;
   }
 
-  private static void initialize() {
+  private static Map<String, List<Range>> initialize() {
     LOGGER.trace("Start initialize ...");
     try {
       ISBNRangeMessage isbnRangeMessage = new RangeMessageLoader()
@@ -207,10 +185,14 @@ public class ISBNFormat {
         LOGGER.debug("Put {} range(s) for prefix {}", rangeList.size(), prefix);
         rangeMap.put(prefix, rangeList);
       }
-      globalRangeMap = Collections.unmodifiableMap(rangeMap);
+      return Collections.unmodifiableMap(rangeMap);
     } catch (Exception e) {
       throw new RuntimeException(e.getMessage(), e);
     }
+  }
+
+  private static final class RangeMapHolder {
+    private static final Map<String, List<Range>> RANGE_MAP = initialize();
   }
 
   protected static class Range {
