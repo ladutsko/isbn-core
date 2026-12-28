@@ -21,14 +21,14 @@ Maven:
 <dependency>
     <groupId>com.github.ladutsko</groupId>
     <artifactId>isbn-core</artifactId>
-    <version>2.1.0</version>
+    <version>3.0.0</version>
 </dependency>
 ```
 
 Gradle:
 
 ```groovy
-implementation 'com.github.ladutsko:isbn-core:2.1.0'
+implementation 'com.github.ladutsko:isbn-core:3.0.0'
 ```
 
 ## Quick start

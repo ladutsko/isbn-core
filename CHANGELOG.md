@@ -1,3 +1,20 @@
+## 3.0.0
+
+* ISBN ranges by Mon, 28 Dec 2026 14:48:31 UTC
+* Fix ISBN-10 check digit case when formatting
+* Reject incomplete ISBNs in `isValid`
+* Eliminate regex backtracking in ISBN patterns
+* Harden RangeMessage XML parsing
+* Use lazy holder initialization for ISBN range data
+* Export only public API package in OSGi bundle
+* Add `Automatic-Module-Name` manifest header
+* Compile with `--release 8` on JDK 9+
+* Activate Maven Enforcer plugin for Java and Maven versions
+* Move versions plugin reports to `updates` profile
+* Use Maven Wrapper in CI and fail builds on errors
+* Expand README and clarify public API Javadoc
+* Update copyright year to 2026
+
 ## 2.1.0
 
 * ISBN ranges by Fri, 3 Jul 2026 11:16:02 BST
